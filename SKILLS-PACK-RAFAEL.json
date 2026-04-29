@@ -1,0 +1,272 @@
+[
+  {
+    "id": "video-to-mp3",
+    "nombre": "Video a MP3",
+    "categoria": "Video",
+    "descripcion": "Extrae el audio de cualquier video y lo convierte a MP3 de alta calidad",
+    "prompt_para_api": "Usa FFmpeg: ffmpeg -i input.mp4 -q:a 0 -map a output.mp3",
+    "codigo_frontend": "<button onclick=\"convertVideo()\">🎬 Video → MP3</button>\n<script>\nasync function convertVideo() {\n  const r = await fetch('/video-tools', {\n    method: 'POST',\n    headers: {'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'extract-audio', input_url: document.getElementById('url').value})\n  });\n  const d = await r.json();\n  alert('Comando: ' + d.ffmpeg_command);\n}\n</script>",
+    "icono": "🎬"
+  },
+  {
+    "id": "video-cut",
+    "nombre": "Cortar Video",
+    "categoria": "Video",
+    "descripcion": "Recorta segmentos específicos de un video por tiempo de inicio y duración",
+    "prompt_para_api": "ffmpeg -i input.mp4 -ss 00:00:10 -t 00:00:30 -c copy output.mp4",
+    "codigo_frontend": "<input id='start' placeholder='Inicio (seg)'><input id='dur' placeholder='Duración (seg)'>\n<button onclick=\"cutVideo()\">✂️ Cortar</button>\n<script>\nasync function cutVideo() {\n  const r = await fetch('/video-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'cut', options:{start: document.getElementById('start').value, duration: document.getElementById('dur').value}})\n  });\n  const d = await r.json();\n  console.log(d.ffmpeg_command);\n}\n</script>",
+    "icono": "✂️"
+  },
+  {
+    "id": "video-compress",
+    "nombre": "Comprimir Video",
+    "categoria": "Video",
+    "descripcion": "Reduce el tamaño del video manteniendo buena calidad usando H.264",
+    "prompt_para_api": "ffmpeg -i input.mp4 -vcodec libx264 -crf 28 output_compressed.mp4",
+    "codigo_frontend": "<button onclick=\"compress()\">🗜️ Comprimir Video</button>\n<script>\nasync function compress() {\n  const r = await fetch('/video-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'compress', input_url: '/path/video.mp4'})\n  });\n  const d = await r.json();\n  alert(d.ffmpeg_command);\n}\n</script>",
+    "icono": "🗜️"
+  },
+  {
+    "id": "image-resize",
+    "nombre": "Redimensionar Imagen",
+    "categoria": "Imagen",
+    "descripcion": "Cambia el tamaño de una imagen preservando la relación de aspecto",
+    "prompt_para_api": "Usa Sharp: sharp(buffer).resize(800, null, {fit:'inside'}).toBuffer()",
+    "codigo_frontend": "<input type='file' id='img' accept='image/*'><input id='w' placeholder='Ancho px'>\n<button onclick=\"resizeImg()\">📐 Redimensionar</button>\n<script>\nasync function resizeImg() {\n  const file = document.getElementById('img').files[0];\n  const b64 = await toBase64(file);\n  const r = await fetch('/image-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'resize', image_base64: b64.split(',')[1], width: parseInt(document.getElementById('w').value)})\n  });\n  const d = await r.json();\n  document.getElementById('out').src = 'data:image/jpeg;base64,' + d.image_base64;\n}\nconst toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.readAsDataURL(f); r.onload = () => res(r.result); r.onerror = rej; });\n</script>",
+    "icono": "📐"
+  },
+  {
+    "id": "image-grayscale",
+    "nombre": "Imagen en Blanco y Negro",
+    "categoria": "Imagen",
+    "descripcion": "Convierte cualquier imagen a escala de grises",
+    "prompt_para_api": "sharp(buffer).grayscale().toBuffer()",
+    "codigo_frontend": "<input type='file' id='img' accept='image/*'>\n<button onclick=\"grayImg()\">⬛ Escala de Grises</button>\n<script>\nasync function grayImg() {\n  const file = document.getElementById('img').files[0];\n  const b64 = await toBase64(file);\n  const r = await fetch('/image-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'grayscale', image_base64: b64.split(',')[1]})\n  });\n  const d = await r.json();\n  document.getElementById('out').src = 'data:image/png;base64,' + d.image_base64;\n}\n</script>",
+    "icono": "⬛"
+  },
+  {
+    "id": "image-sharpen",
+    "nombre": "Mejorar Nitidez",
+    "categoria": "Imagen",
+    "descripcion": "Aplica filtro de enfoque para mejorar la calidad visual de la imagen",
+    "prompt_para_api": "sharp(buffer).sharpen().toBuffer()",
+    "codigo_frontend": "<input type='file' id='img' accept='image/*'>\n<button onclick=\"sharpenImg()\">✨ Mejorar Nitidez</button>\n<script>\nasync function sharpenImg() {\n  const file = document.getElementById('img').files[0];\n  const b64 = await toBase64(file);\n  const r = await fetch('/image-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'sharpen', image_base64: b64.split(',')[1]})\n  });\n  const d = await r.json();\n  document.getElementById('out').src = 'data:image/png;base64,' + d.image_base64;\n}\n</script>",
+    "icono": "✨"
+  },
+  {
+    "id": "audio-trim",
+    "nombre": "Recortar Audio",
+    "categoria": "Audio",
+    "descripcion": "Recorta un fragmento de audio por tiempo de inicio y duración en segundos",
+    "prompt_para_api": "ffmpeg -i input.mp3 -ss 0 -t 30 output_trimmed.mp3",
+    "codigo_frontend": "<input id='start' placeholder='Inicio (seg)'><input id='dur' placeholder='Duración (seg)'>\n<button onclick=\"trimAudio()\">✂️ Recortar Audio</button>\n<script>\nasync function trimAudio() {\n  const r = await fetch('/audio-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'trim', options:{start: document.getElementById('start').value, duration: document.getElementById('dur').value}})\n  });\n  const d = await r.json();\n  alert('Ejecuta: ' + d.ffmpeg_command);\n}\n</script>",
+    "icono": "✂️"
+  },
+  {
+    "id": "audio-denoise",
+    "nombre": "Quitar Ruido de Fondo",
+    "categoria": "Audio",
+    "descripcion": "Aplica filtro de reducción de ruido de fondo en grabaciones de audio",
+    "prompt_para_api": "ffmpeg -i input.mp3 -af 'afftdn=nf=-25' output_clean.mp3",
+    "codigo_frontend": "<button onclick=\"denoiseAudio()\">🔇 Quitar Ruido</button>\n<script>\nasync function denoiseAudio() {\n  const r = await fetch('/audio-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'denoise', input_url:'/path/audio.mp3'})\n  });\n  const d = await r.json();\n  console.log(d.ffmpeg_command);\n}\n</script>",
+    "icono": "🔇"
+  },
+  {
+    "id": "audio-speed",
+    "nombre": "Cambiar Velocidad Audio",
+    "categoria": "Audio",
+    "descripcion": "Acelera o ralentiza el audio sin cambiar el tono (atempo filter)",
+    "prompt_para_api": "ffmpeg -i input.mp3 -filter:a 'atempo=1.5' output_fast.mp3",
+    "codigo_frontend": "<input id='speed' type='range' min='0.5' max='3' step='0.1' value='1.5'>\n<span id='sv'>1.5x</span>\n<button onclick=\"changeSpeed()\">⚡ Cambiar Velocidad</button>\n<script>\ndocument.getElementById('speed').oninput = e => document.getElementById('sv').textContent = e.target.value + 'x';\nasync function changeSpeed() {\n  const r = await fetch('/audio-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'speed', options:{speed: document.getElementById('speed').value}})\n  });\n  const d = await r.json();\n  alert(d.ffmpeg_command);\n}\n</script>",
+    "icono": "⚡"
+  },
+  {
+    "id": "pdf-merge",
+    "nombre": "Unir PDFs",
+    "categoria": "PDF",
+    "descripcion": "Combina múltiples archivos PDF en un solo documento",
+    "prompt_para_api": "Usa pdf-lib: const merged = await PDFDocument.create(); para cada PDF copiar páginas y agregarlas",
+    "codigo_frontend": "<input type='file' id='pdfs' accept='.pdf' multiple>\n<button onclick=\"mergePDFs()\">📎 Unir PDFs</button>\n<script>\nasync function mergePDFs() {\n  const files = document.getElementById('pdfs').files;\n  const b64s = await Promise.all([...files].map(f => toBase64(f).then(r => r.split(',')[1])));\n  const r = await fetch('/pdf-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'merge', pdfs_base64: b64s})\n  });\n  const d = await r.json();\n  const link = document.createElement('a');\n  link.href = 'data:application/pdf;base64,' + d.pdf_base64;\n  link.download = 'merged.pdf';\n  link.click();\n}\n</script>",
+    "icono": "📎"
+  },
+  {
+    "id": "pdf-info",
+    "nombre": "Info del PDF",
+    "categoria": "PDF",
+    "descripcion": "Extrae metadatos de un PDF: número de páginas, título, autor",
+    "prompt_para_api": "const doc = await PDFDocument.load(buffer); doc.getPageCount(); doc.getTitle();",
+    "codigo_frontend": "<input type='file' id='pdf' accept='.pdf'>\n<button onclick=\"pdfInfo()\">📋 Ver Info PDF</button>\n<div id='info'></div>\n<script>\nasync function pdfInfo() {\n  const file = document.getElementById('pdf').files[0];\n  const b64 = await toBase64(file);\n  const r = await fetch('/pdf-tools', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'info', pdfs_base64:[b64.split(',')[1]]})\n  });\n  const d = await r.json();\n  document.getElementById('info').textContent = 'Páginas: ' + d.pages;\n}\n</script>",
+    "icono": "📋"
+  },
+  {
+    "id": "pdf-export",
+    "nombre": "Texto a PDF",
+    "categoria": "PDF",
+    "descripcion": "Convierte cualquier texto o contenido HTML en un PDF descargable",
+    "prompt_para_api": "POST /export-pdf con {content: 'texto', title: 'Mi Documento'}",
+    "codigo_frontend": "<textarea id='txt' placeholder='Escribe tu contenido...'></textarea>\n<button onclick=\"toPDF()\">📄 Exportar PDF</button>\n<script>\nasync function toPDF() {\n  const r = await fetch('/export-pdf', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({content: document.getElementById('txt').value, title:'Mi Documento'})\n  });\n  const blob = await r.blob();\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement('a'); a.href=url; a.download='doc.pdf'; a.click();\n}\n</script>",
+    "icono": "📄"
+  },
+  {
+    "id": "datos-csv",
+    "nombre": "Generador CSV",
+    "categoria": "Datos",
+    "descripcion": "Genera un archivo CSV de datos de ejemplo con estructura personalizable",
+    "prompt_para_api": "Genera datos en formato CSV con columnas: id, nombre, email, fecha, valor",
+    "codigo_frontend": "<input id='rows' type='number' value='10' placeholder='Filas'>\n<button onclick=\"genCSV()\">📊 Generar CSV</button>\n<script>\nfunction genCSV() {\n  const n = parseInt(document.getElementById('rows').value) || 10;\n  const names = ['Ana','Luis','Maria','Carlos','Sofia'];\n  let csv = 'id,nombre,email,fecha,valor\\n';\n  for(let i=1;i<=n;i++) {\n    const name = names[Math.floor(Math.random()*names.length)];\n    csv += `${i},${name} ${i},${name.toLowerCase()}${i}@email.com,2024-${String(Math.ceil(i/3)).padStart(2,'0')}-01,${Math.floor(Math.random()*10000)}\\n`;\n  }\n  const blob = new Blob([csv], {type:'text/csv'});\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement('a'); a.href=url; a.download='datos.csv'; a.click();\n}\n</script>",
+    "icono": "📊"
+  },
+  {
+    "id": "datos-json",
+    "nombre": "Generador JSON",
+    "categoria": "Datos",
+    "descripcion": "Genera datos JSON de prueba con estructura de usuarios, productos o cualquier entidad",
+    "prompt_para_api": "Genera array JSON con {id, nombre, precio, stock, categoria} para 20 productos",
+    "codigo_frontend": "<select id='type'><option>usuarios</option><option>productos</option><option>tareas</option></select>\n<input id='n' type='number' value='5'>\n<button onclick=\"genJSON()\">{ } Generar JSON</button>\n<pre id='out' style='max-height:200px;overflow:auto;background:#111;padding:10px;border-radius:8px;'></pre>\n<script>\nfunction genJSON() {\n  const t = document.getElementById('type').value;\n  const n = parseInt(document.getElementById('n').value);\n  const data = Array.from({length:n},(_,i) => (\n    t==='usuarios' ? {id:i+1,nombre:`Usuario ${i+1}`,email:`user${i+1}@test.com`,activo:Math.random()>.3} :\n    t==='productos' ? {id:i+1,nombre:`Producto ${i+1}`,precio:Math.floor(Math.random()*100000),stock:Math.floor(Math.random()*50)} :\n    {id:i+1,titulo:`Tarea ${i+1}`,completada:Math.random()>.5,prioridad:['alta','media','baja'][i%3]}\n  ));\n  document.getElementById('out').textContent = JSON.stringify(data, null, 2);\n}\n</script>",
+    "icono": "{ }"
+  },
+  {
+    "id": "datos-validador",
+    "nombre": "Validador de Datos",
+    "categoria": "Datos",
+    "descripcion": "Valida emails, teléfonos, cédulas colombianas y NIT en tiempo real",
+    "prompt_para_api": "POST /utilities con {action: 'validate-cedula', value: '1234567890'}",
+    "codigo_frontend": "<input id='val' placeholder='Cédula, email o teléfono'>\n<select id='type2'><option value='validate-cedula'>Cédula</option><option value='email'>Email</option></select>\n<button onclick=\"validate()\">✅ Validar</button>\n<div id='res'></div>\n<script>\nasync function validate() {\n  const val = document.getElementById('val').value;\n  const type = document.getElementById('type2').value;\n  if(type==='email') {\n    const valid = /^[\\w-.]+@[\\w-]+\\.[a-z]{2,}$/i.test(val);\n    document.getElementById('res').textContent = valid ? '✅ Email válido' : '❌ Email inválido';\n    return;\n  }\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action: type, value: val})\n  });\n  const d = await r.json();\n  document.getElementById('res').textContent = d.message;\n}\n</script>",
+    "icono": "✅"
+  },
+  {
+    "id": "creatividad-logo",
+    "nombre": "Generador de Logo SVG",
+    "categoria": "Creatividad",
+    "descripcion": "Crea logos vectoriales personalizados con gradientes, filtros y tipografía única",
+    "prompt_para_api": "POST /art con {type:'logo', text:'MI EMPRESA', colors:['#3b82f6','#06b6d4']}",
+    "codigo_frontend": "<input id='txt' placeholder='Nombre de tu empresa'>\n<input type='color' id='c1' value='#3b82f6'>\n<input type='color' id='c2' value='#06b6d4'>\n<button onclick=\"genLogo()\">🎨 Generar Logo</button>\n<div id='logo-out'></div>\n<script>\nasync function genLogo() {\n  const r = await fetch('/art', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({type:'logo', text:document.getElementById('txt').value, colors:[document.getElementById('c1').value, document.getElementById('c2').value]})\n  });\n  const d = await r.json();\n  document.getElementById('logo-out').innerHTML = d.svg;\n}\n</script>",
+    "icono": "🎨"
+  },
+  {
+    "id": "creatividad-cuento",
+    "nombre": "Generador de Cuentos",
+    "categoria": "Creatividad",
+    "descripcion": "Genera cuentos cortos con narrativa creativa a partir de un tema",
+    "prompt_para_api": "POST /content con {type:'cuento', topic:'inteligencia artificial', tone:'aventura'}",
+    "codigo_frontend": "<input id='topic' placeholder='Tema del cuento'>\n<button onclick=\"genCuento()\">📖 Generar Cuento</button>\n<div id='cuento-out' style='white-space:pre-wrap;background:#1e293b;padding:16px;border-radius:12px;margin-top:10px;'></div>\n<script>\nasync function genCuento() {\n  const r = await fetch('/content', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({type:'cuento', topic:document.getElementById('topic').value})\n  });\n  const d = await r.json();\n  document.getElementById('cuento-out').textContent = d.content;\n}\n</script>",
+    "icono": "📖"
+  },
+  {
+    "id": "creatividad-tiktok",
+    "nombre": "Guión TikTok",
+    "categoria": "Creatividad",
+    "descripcion": "Genera guiones optimizados para videos de TikTok con hooks, desarrollo y CTA",
+    "prompt_para_api": "POST /content con {type:'tiktok', topic:'productividad', tone:'energético'}",
+    "codigo_frontend": "<input id='topic2' placeholder='Tema del video'>\n<button onclick=\"genTikTok()\">🎵 Generar Guión TikTok</button>\n<pre id='tiktok-out' style='white-space:pre-wrap;background:#1e293b;padding:16px;border-radius:12px;margin-top:10px;font-size:0.85rem;'></pre>\n<script>\nasync function genTikTok() {\n  const r = await fetch('/content', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({type:'tiktok', topic:document.getElementById('topic2').value})\n  });\n  const d = await r.json();\n  document.getElementById('tiktok-out').textContent = d.content;\n}\n</script>",
+    "icono": "🎵"
+  },
+  {
+    "id": "web-generador-app",
+    "nombre": "Generador de Apps",
+    "categoria": "Web",
+    "descripcion": "Genera aplicaciones web completas (HTML+CSS+JS) a partir de una descripción en texto",
+    "prompt_para_api": "POST /generate-app con {prompt:'Quiero una calculadora con fondo azul'}",
+    "codigo_frontend": "<textarea id='p' placeholder='Describe tu app...'></textarea>\n<button onclick=\"gen()\">🚀 Generar App</button>\n<div id='app-out'></div>\n<script>\nasync function gen() {\n  const r = await fetch('/generate-app', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({prompt: document.getElementById('p').value})\n  });\n  const d = await r.json();\n  document.getElementById('app-out').innerHTML =\n    '<h4>HTML</h4><pre style=\"background:#111;padding:8px;border-radius:8px;font-size:0.75rem;max-height:200px;overflow:auto\">' + d.html + '</pre>';\n}\n</script>",
+    "icono": "🚀"
+  },
+  {
+    "id": "web-qr",
+    "nombre": "Generador QR",
+    "categoria": "Web",
+    "descripcion": "Genera códigos QR para cualquier URL o texto, personalizables en tamaño y color",
+    "prompt_para_api": "POST /qr con {url:'https://mi-sitio.com', size:300}",
+    "codigo_frontend": "<input id='url' placeholder='https://tu-sitio.com'>\n<input id='size' type='range' min='100' max='500' value='300'>\n<button onclick=\"genQR()\">🔗 Generar QR</button>\n<br><img id='qr-out' style='max-width:200px;border-radius:8px;margin-top:10px;'>\n<script>\nasync function genQR() {\n  const r = await fetch('/qr', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({url:document.getElementById('url').value, size:parseInt(document.getElementById('size').value)})\n  });\n  const d = await r.json();\n  document.getElementById('qr-out').src = d.qr_base64;\n}\n</script>",
+    "icono": "🔗"
+  },
+  {
+    "id": "web-export-zip",
+    "nombre": "Exportar Proyecto ZIP",
+    "categoria": "Web",
+    "descripcion": "Empaqueta cualquier proyecto web (HTML+CSS+JS) en un archivo ZIP descargable con README",
+    "prompt_para_api": "POST /export-zip con {html:'...', css:'...', js:'...', appName:'mi-app'}",
+    "codigo_frontend": "<textarea id='html' placeholder='HTML'></textarea>\n<textarea id='css' placeholder='CSS'></textarea>\n<textarea id='js' placeholder='JavaScript'></textarea>\n<button onclick=\"exportZip()\">📦 Exportar ZIP</button>\n<script>\nasync function exportZip() {\n  const r = await fetch('/export-zip', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({html:document.getElementById('html').value, css:document.getElementById('css').value, js:document.getElementById('js').value, appName:'mi-proyecto'})\n  });\n  const blob = await r.blob();\n  const url = URL.createObjectURL(blob);\n  const a = document.createElement('a'); a.href=url; a.download='proyecto.zip'; a.click();\n}\n</script>",
+    "icono": "📦"
+  },
+  {
+    "id": "hacks-password",
+    "nombre": "Generador de Contraseñas",
+    "categoria": "Hacks",
+    "descripcion": "Genera contraseñas ultra seguras con longitud y complejidad configurables",
+    "prompt_para_api": "POST /utilities con {action:'password', options:{length:20, symbols:true}}",
+    "codigo_frontend": "<input id='len' type='number' value='16' min='8' max='64'>\n<label><input type='checkbox' id='sym' checked> Símbolos</label>\n<button onclick=\"genPass()\">🔐 Generar Contraseña</button>\n<div id='pass-out' style='font-family:monospace;font-size:1.1rem;background:#1e293b;padding:12px;border-radius:8px;margin-top:8px;word-break:break-all;'></div>\n<script>\nasync function genPass() {\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'password', options:{length:parseInt(document.getElementById('len').value), symbols:document.getElementById('sym').checked}})\n  });\n  const d = await r.json();\n  document.getElementById('pass-out').textContent = d.password + ' (' + d.strength + ')';\n}\n</script>",
+    "icono": "🔐"
+  },
+  {
+    "id": "hacks-uuid",
+    "nombre": "Generador UUID",
+    "categoria": "Hacks",
+    "descripcion": "Genera identificadores únicos universales (UUID v4) para bases de datos y APIs",
+    "prompt_para_api": "POST /utilities con {action:'uuid'}",
+    "codigo_frontend": "<button onclick=\"genUUID()\">🆔 Generar UUID</button>\n<div id='uuid-out' style='font-family:monospace;background:#1e293b;padding:12px;border-radius:8px;margin-top:8px;'></div>\n<script>\nasync function genUUID() {\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'uuid'})\n  });\n  const d = await r.json();\n  document.getElementById('uuid-out').textContent = d.uuid;\n  navigator.clipboard.writeText(d.uuid);\n}\n</script>",
+    "icono": "🆔"
+  },
+  {
+    "id": "hacks-text-transform",
+    "nombre": "Transformador de Texto",
+    "categoria": "Hacks",
+    "descripcion": "Convierte texto: mayúsculas, minúsculas, title case, slug, base64, reverso",
+    "prompt_para_api": "POST /utilities con {action:'text-transform', value:'Hola Mundo'}",
+    "codigo_frontend": "<textarea id='txt2' placeholder='Escribe tu texto aquí'></textarea>\n<button onclick=\"transform()\">🔄 Transformar</button>\n<div id='trans-out' style='background:#1e293b;padding:12px;border-radius:8px;margin-top:8px;font-size:0.85rem;'></div>\n<script>\nasync function transform() {\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'text-transform', value:document.getElementById('txt2').value})\n  });\n  const d = await r.json();\n  const out = document.getElementById('trans-out');\n  out.innerHTML = Object.entries(d.results).map(([k,v])=>`<b>${k}:</b> ${v}`).join('<br>');\n}\n</script>",
+    "icono": "🔄"
+  },
+  {
+    "id": "juegos-memoria",
+    "nombre": "Juego de Memoria",
+    "categoria": "Juegos",
+    "descripcion": "Genera un juego de memoria con emojis, tablero 4x4 y contador de intentos",
+    "prompt_para_api": "POST /games con {game:'memory'}",
+    "codigo_frontend": "<button onclick=\"loadGame('memory')\">🧠 Cargar Juego Memoria</button>\n<iframe id='game-frame' style='width:100%;height:400px;border:none;border-radius:12px;margin-top:10px;background:#0f172a;'></iframe>\n<script>\nasync function loadGame(g) {\n  const r = await fetch('/games', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({game:g})\n  });\n  const d = await r.json();\n  document.getElementById('game-frame').srcdoc = d.html;\n}\n</script>",
+    "icono": "🧠"
+  },
+  {
+    "id": "juegos-snake",
+    "nombre": "Snake",
+    "categoria": "Juegos",
+    "descripcion": "Genera el clásico juego de la serpiente, controlable con las flechas del teclado",
+    "prompt_para_api": "POST /games con {game:'snake'}",
+    "codigo_frontend": "<button onclick=\"loadSnake()\">🐍 Cargar Snake</button>\n<iframe id='snake-frame' style='width:100%;height:450px;border:none;border-radius:12px;margin-top:10px;'></iframe>\n<script>\nasync function loadSnake() {\n  const r = await fetch('/games', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({game:'snake'})\n  });\n  const d = await r.json();\n  document.getElementById('snake-frame').srcdoc = d.html;\n}\n</script>",
+    "icono": "🐍"
+  },
+  {
+    "id": "juegos-tictactoe",
+    "nombre": "Tres en Raya",
+    "categoria": "Juegos",
+    "descripcion": "Genera el juego Tres en Raya (Tic-Tac-Toe) para dos jugadores",
+    "prompt_para_api": "POST /games con {game:'tictactoe'}",
+    "codigo_frontend": "<button onclick=\"loadTTT()\">⭕ Cargar Tres en Raya</button>\n<iframe id='ttt-frame' style='width:100%;height:450px;border:none;border-radius:12px;margin-top:10px;'></iframe>\n<script>\nasync function loadTTT() {\n  const r = await fetch('/games', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({game:'tictactoe'})\n  });\n  const d = await r.json();\n  document.getElementById('ttt-frame').srcdoc = d.html;\n}\n</script>",
+    "icono": "⭕"
+  },
+  {
+    "id": "utilidades-trm",
+    "nombre": "Conversor TRM Colombia",
+    "categoria": "Utilidades",
+    "descripcion": "Convierte entre pesos colombianos (COP) y dólares (USD) usando la TRM del día",
+    "prompt_para_api": "POST /utilities con {action:'currency', value:'100', options:{from:'USD', to:'COP', trm:4150}}",
+    "codigo_frontend": "<input id='amount' type='number' placeholder='Cantidad' value='100'>\n<select id='from'><option value='USD'>USD $</option><option value='COP'>COP $</option></select>\n<span>→</span>\n<select id='to'><option value='COP'>COP $</option><option value='USD'>USD $</option></select>\n<input id='trm' placeholder='TRM' value='4150'>\n<button onclick=\"convert()\">💱 Convertir</button>\n<div id='conv-out' style='font-size:1.3rem;margin-top:8px;'></div>\n<script>\nasync function convert() {\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'currency', value:document.getElementById('amount').value, options:{from:document.getElementById('from').value, to:document.getElementById('to').value, trm:parseFloat(document.getElementById('trm').value)}})\n  });\n  const d = await r.json();\n  document.getElementById('conv-out').textContent = d.input + ' ' + d.from + ' = ' + d.result.toLocaleString('es-CO') + ' ' + d.to;\n}\n</script>",
+    "icono": "💱"
+  },
+  {
+    "id": "utilidades-cedula",
+    "nombre": "Validador Cédula Colombia",
+    "categoria": "Utilidades",
+    "descripcion": "Valida el formato de cédulas de ciudadanía colombianas (6 a 10 dígitos)",
+    "prompt_para_api": "POST /utilities con {action:'validate-cedula', value:'1234567890'}",
+    "codigo_frontend": "<input id='cedula' placeholder='Número de cédula' maxlength='10'>\n<button onclick=\"valCedula()\">🪪 Validar Cédula</button>\n<div id='cedula-out' style='margin-top:8px;font-size:1rem;'></div>\n<script>\nasync function valCedula() {\n  const r = await fetch('/utilities', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({action:'validate-cedula', value:document.getElementById('cedula').value})\n  });\n  const d = await r.json();\n  document.getElementById('cedula-out').textContent = d.message;\n}\n</script>",
+    "icono": "🪪"
+  },
+  {
+    "id": "utilidades-blog",
+    "nombre": "Generador de Blog",
+    "categoria": "Utilidades",
+    "descripcion": "Genera artículos de blog optimizados para SEO con estructura de encabezados y párrafos",
+    "prompt_para_api": "POST /content con {type:'blog', topic:'tecnología blockchain', tone:'profesional'}",
+    "codigo_frontend": "<input id='blog-topic' placeholder='Tema del blog'>\n<select id='tone'><option>profesional</option><option>casual</option><option>técnico</option></select>\n<button onclick=\"genBlog()\">📝 Generar Blog</button>\n<div id='blog-out' style='white-space:pre-wrap;background:#1e293b;padding:16px;border-radius:12px;margin-top:10px;line-height:1.7;'></div>\n<script>\nasync function genBlog() {\n  const r = await fetch('/content', {\n    method:'POST',\n    headers:{'Content-Type':'application/json','X-Rafael-Token':'72141621'},\n    body: JSON.stringify({type:'blog', topic:document.getElementById('blog-topic').value, tone:document.getElementById('tone').value})\n  });\n  const d = await r.json();\n  document.getElementById('blog-out').textContent = d.content;\n}\n</script>",
+    "icono": "📝"
+  }
+]
